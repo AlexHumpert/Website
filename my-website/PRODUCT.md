@@ -10,11 +10,13 @@ People who encounter Alexander's work: potential collaborators, employers, and c
 
 ## Product Purpose
 
-A personal portfolio that does three things: shows Alexander's public writing in one place (linked out to the original platforms), presents his professional work as anonymized case studies, and introduces his side projects. The site is a credibility surface and a reading list, not a conversion funnel. Success means a visitor reads something, clicks through to a piece, or reaches out.
+A personal portfolio with five areas: Alexander's writing (essays from The Ansible, read on the site), his professional work, his side projects, the community events he has been part of, and a library of what he has been watching and reading. A visitor should come away thinking: this person is exploring different ideas, and he is happy to share them. Some of it is polished and some of it goes deeper.
+
+The site is a credibility surface and a reading list, not a conversion funnel. Success means a visitor reads something, clicks through to a piece, or reaches out.
 
 ## Brand Personality
 
-Editorial, curious, unhurried. The site should feel like a well-designed artifact — something made with care rather than assembled from a template. Warm without being expressive. Confident without being loud.
+Editorial, curious, unhurried. The site should feel like a well-designed artifact, something made with care by an experienced designer rather than assembled from a template: clean, sharp and crisp. It is also tactile. It responds to the visitor with sound, light and movement, and all of those responses belong to one system.
 
 ## Anti-references
 
@@ -23,15 +25,17 @@ Editorial, curious, unhurried. The site should feel like a well-designed artifac
 - Political or activist sites (the previous incarnation of this site)
 - Agency portfolios with elaborate case study carousels
 - Anything with the editorial-magazine aesthetic lane: display serif italics, drop caps, broadsheet grids, Klim-influenced typographic maximalism
+- Interaction as a gimmick: a custom cursor that replaces the native one, sounds on every hover, effects that get between the visitor and the content
 
 ## Design Principles
 
-1. **Orbs carry the color.** Every section has a warm gradient orb as its visual anchor. The background is pure white. Color lives in the orbs, not the surface.
-2. **Whitespace is the structure.** Generous empty space is not absence — it is what makes the orbs and the text legible. Resist filling it.
-3. **Text earns its place.** Minimal copy per section. Every word is a deliberate choice. No section intros, no restatements.
-4. **Motion is quiet.** Orbs breathe and drift slowly. Transitions are unhurried. Nothing pulses, bounces, or demands attention.
-5. **Sections are distinct worlds.** Each section (Writing, Work, Projects) has its own orb color and feel. Consistency of voice, not sameness of treatment.
+1. **The site is a sky.** Night is the default, with a lit horizon in the hero; day is the alternative. Gold is the only accent and is used like light: sparingly, and where the visitor is looking.
+2. **The serif speaks, the sans explains.** Headings and titles are in the serif. Everything that describes, labels or explains is in the sans.
+3. **Tactile, as one system.** Sound, the cursor halo, the lens, magnetism and tilt come from one shared layer with one scale of sounds and one family of motion curves. A new effect has to fit that system or it does not ship.
+4. **Content first.** Every effect is an enhancement. The site reads and works fully with sound off, on touch, from the keyboard, and with reduced motion.
+5. **Text earns its place.** Minimal copy per section. Every word is a deliberate choice. No section intros, no restatements.
+6. **Motion is quick and quiet.** Things respond immediately and settle fast. Nothing bounces or demands attention.
 
 ## Accessibility & Inclusion
 
-WCAG AA minimum. Reduced-motion alternative for all orb animations (static position, no drift). Body text contrast 4.5:1 minimum against white bg.
+WCAG AA minimum: body text at 4.5:1 against its background in both themes. Every animation has a reduced-motion alternative. Sound is optional, with a mute toggle that is remembered, and never carries information on its own. Everything is reachable from the keyboard, including the command palette and the menu. Pointer effects are switched off on touch devices.
