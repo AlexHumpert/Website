@@ -1,0 +1,301 @@
+/* ── Figures inside posts ───────────────────────────────────────────────── */
+
+/* The AI sovereignty stack. A small sky like the homepage hero: night above,
+   a lit horizon, and the stack standing on the ground with minerals at the
+   bottom. Owned layers catch the light; rented ones are only outlines. */
+.post-body .sov {
+  /* Wider than the text column, up to 960px. */
+  margin-block: var(--space-12);
+  margin-inline: calc(50% - min(50vw - var(--container-pad), 480px));
+  border-radius: var(--radius-lg);
+  background: var(--bg-sunk);
+  box-shadow: 0 0 0 1px var(--line);
+  overflow: hidden;
+  isolation: isolate;
+  --edge: var(--ground); /* the shaded sides of each plane */
+}
+[data-theme='day'] .post-body .sov { --edge: var(--ink); }
+
+.sov-head {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-6) 0;
+  background: var(--sky-high);
+  text-align: center;
+}
+.sov-toggle {
+  display: inline-flex;
+  gap: 2px;
+  margin-bottom: var(--space-3);
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.sov-toggle-option {
+  min-height: 2rem;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--muted);
+  transition: color var(--fast) ease, background-color var(--base) var(--ease-out);
+}
+.sov-toggle-option:hover { color: var(--ink); }
+.sov-toggle-option[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.post-body .sov-headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.post-body .sov-count {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The stage: stack in the middle, names to its left, what each layer looks
+   like at this level to its right. The rows sit on top of the drawing. */
+.sov-stage {
+  --stage-top: var(--space-8);
+  --stage-bottom: var(--space-8);
+  --cols: 1fr min(320px, 40%) 1fr;
+  --band: 1rem; /* how tall the lit band over the horizon is */
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--cols);
+  padding: var(--stage-top) var(--space-6) var(--stage-bottom);
+  /* The horizon runs under the minerals layer, so the stack stands on it. */
+  --horizon: calc(var(--stage-bottom) + (100% - var(--stage-top) - var(--stage-bottom)) * 0.018);
+  background: linear-gradient(
+    in oklab to top,
+    var(--ground) 0,
+    color-mix(in oklch, var(--sky-ember) 22%, var(--ground)) var(--horizon),
+    var(--sky-ember) var(--horizon),
+    var(--sky-amber) calc(var(--horizon) + calc(0.35 * var(--band))),
+    var(--sky-warm) calc(var(--horizon) + calc(0.8 * var(--band))),
+    var(--sky-pale) calc(var(--horizon) + calc(1.5 * var(--band))),
+    var(--sky-blue) calc(var(--horizon) + calc(4.5 * var(--band))),
+    var(--sky-deep) calc(var(--horizon) + calc(14 * var(--band))),
+    var(--sky-high) 100%
+  );
+}
+.sov-sky {
+  position: absolute;
+  inset: 0 0 var(--horizon) 0;
+  pointer-events: none;
+}
+.sov-sky .stars {
+  inset: 0;
+  height: 100%;
+  animation: none;
+}
+/* The light the owned layers give off, strongest when the whole stack is lit. */
+.sov-stage::after {
+  content: '';
+  position: absolute;
+  inset: 10% 15% var(--horizon);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklch, var(--gold) 40%, transparent),
+    transparent
+  );
+  opacity: 0.25;
+  filter: blur(30px);
+  transition: opacity 900ms var(--ease-out);
+  pointer-events: none;
+  z-index: var(--z-behind);
+}
+.sov[data-mode='maximal'] .sov-stage::after { opacity: 0.8; }
+.sov-stage > * { grid-row: 1; }
+
+.sov-stack {
+  grid-column: 2;
+  position: relative;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* A plane's colour runs from ember at the bottom to gold at the top. */
+.sov-plane {
+  --tint: color-mix(in oklch, var(--sky-ember) var(--warmth), var(--gold));
+  transform-box: view-box;
+  transition: transform var(--base) var(--ease-out);
+}
+.sov-plane[data-active] { transform: translateY(-5px); }
+.sov-face {
+  fill: color-mix(in oklch, var(--tint) 92%, var(--star));
+  stroke: color-mix(in oklab, var(--tint) 55%, var(--star));
+  stroke-width: 1;
+}
+.sov-sheen { fill: url(#sov-sheen); pointer-events: none; }
+.sov-sheen-hi { stop-color: var(--star); stop-opacity: 0.35; }
+.sov-sheen-lo { stop-color: var(--star); stop-opacity: 0; }
+.sov-side-l { fill: color-mix(in oklab, var(--tint) 62%, var(--edge)); }
+.sov-side-r { fill: color-mix(in oklab, var(--tint) 42%, var(--edge)); }
+.sov-ghost {
+  fill: color-mix(in oklch, var(--ink) 3%, transparent);
+  stroke: color-mix(in oklch, var(--ink) 42%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+  transition: opacity var(--slow) ease;
+}
+.sov-plane[data-active] .sov-ghost { stroke: var(--ink); }
+
+/* Lighting a layer: it fades in and settles down onto its place, one layer
+   after another, like light climbing the stack. */
+.sov-lit {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity var(--slow) ease calc(var(--rise) * 70ms),
+    transform var(--slow) var(--ease-out) calc(var(--rise) * 70ms);
+}
+.sov-plane[data-state='owned'] .sov-lit { opacity: 1; transform: none; }
+.sov-plane[data-state='shared'] .sov-lit { opacity: 0.38; transform: none; }
+.sov-plane[data-state='owned'] .sov-ghost { opacity: 0; }
+.sov[data-instant] .sov-lit,
+.sov[data-instant] .sov-ghost { transition: none; }
+
+/* Rows: one per layer, laid over the drawing at the height of its plane. */
+.post-body .sov-rows {
+  grid-column: 1 / -1;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.post-body .sov-row {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--y) * 1%);
+  height: calc(var(--h) * 1%);
+  margin: 0;
+  transform: translateY(-50%);
+}
+.sov-row-hit {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+}
+.sov-name,
+.sov-text {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  line-height: 1.25;
+  transition: color var(--fast) ease;
+}
+.sov-name {
+  grid-column: 1;
+  justify-content: flex-end;
+  padding-right: var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  color: var(--ink);
+}
+.sov-name::after,
+.sov-text::before {
+  content: '';
+  flex: none;
+  width: var(--space-6);
+  height: 1px;
+  background: var(--line-strong);
+}
+.sov-text {
+  grid-column: 3;
+  padding-left: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  text-wrap: balance;
+}
+.sov-row[data-state='rented'] .sov-name { color: var(--muted); }
+.sov-row[data-state='owned'] .sov-text { color: var(--ink); }
+.sov-row[data-active] :is(.sov-name, .sov-text) { color: var(--gold-ink); }
+.sov-row[data-active] :is(.sov-name::after, .sov-text::before) { background: var(--gold); }
+
+.post-body .sov-detail { display: none; }
+
+.post-body .sov-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  background: var(--ground);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.sov-key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.sov-key i {
+  width: 14px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+.sov-key[data-state='shared'] i { background: color-mix(in oklch, var(--gold) 40%, transparent); }
+.sov-key[data-state='rented'] i {
+  background: none;
+  outline: 1px dashed color-mix(in oklch, var(--ink) 50%, transparent);
+  outline-offset: -1px;
+}
+
+/* Phones: the stack moves left, names sit beside it, and the picked layer
+   reads out underneath instead of in a third column. */
+@media (max-width: 640px) {
+  .sov-stage {
+    --cols: min(48%, 200px) 1fr;
+    --band: 0.55rem;
+    padding-inline: var(--space-4);
+  }
+  .sov-stack { grid-column: 1; }
+  .sov-name {
+    grid-column: 2;
+    justify-content: flex-start;
+    padding: 0 0 0 var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .sov-name::after { display: none; }
+  .sov-name::before {
+    content: '';
+    order: -1;
+    flex: none;
+    width: var(--space-4);
+    height: 1px;
+    background: var(--line-strong);
+  }
+  .sov-row[data-active] .sov-name::before { background: var(--gold); }
+    .sov-text { display: none; }
+  .post-body .sov-detail {
+    display: block;
+    min-height: 4.5em;
+    margin: 0;
+    padding: var(--space-4) var(--space-4) 0;
+    background: var(--ground);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .sov-detail strong { color: var(--ink); font-weight: 600; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sov-lit, .sov-ghost, .sov-plane, .sov-stage::after { transition: none; }
+}

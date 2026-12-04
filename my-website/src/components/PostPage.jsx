@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useParams } from 'react-router-dom';
+import { FIGURES } from './figures';
 import { ArrowLeft, Check, Heart, Link2, Mail, MessageCircle, Repeat2, Share } from 'lucide-react';
 import { POSTS, loadPostHtml, postDate } from '../writing';
 import { sound } from '../tactile/sound';
@@ -173,8 +175,22 @@ export default function PostPage() {
   const older = POSTS[index + 1];
   const [html, setHtml] = useState(null);
   const articleRef = useRef(null);
+  const bodyRef = useRef(null);
+  const [figures, setFigures] = useState([]);
+  // Kept stable: a new object would make React rewrite the body (and drop any figures) on every render.
+  const bodyHtml = useMemo(() => ({ __html: html }), [html]);
 
   useHeadTags(post);
+
+  // A body can hold interactive figures: <div data-figure="name"></div>.
+  useLayoutEffect(() => {
+    const nodes = html && bodyRef.current ? [...bodyRef.current.querySelectorAll('[data-figure]')] : [];
+    setFigures(
+      nodes
+        .map((node) => ({ node, Figure: FIGURES[node.dataset.figure] }))
+        .filter(({ Figure }) => Figure)
+    );
+  }, [html]);
 
   useEffect(() => {
     setHtml(null);
@@ -213,7 +229,16 @@ export default function PostPage() {
         {html === null ? (
           <div className="post-body post-loading" aria-busy="true" />
         ) : (
-          <div className="post-body" dangerouslySetInnerHTML={{ __html: html }} />
+          <div className="post-body" ref={bodyRef} dangerouslySetInnerHTML={bodyHtml} />
+        )}
+        {figures.map(({ node, Figure }, i) =>
+          createPortal(
+            <Suspense fallback={null}>
+              <Figure />
+            </Suspense>,
+            node,
+            `figure-${i}`
+          )
         )}
 
         <footer className="post-footer">

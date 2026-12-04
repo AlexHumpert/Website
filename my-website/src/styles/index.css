@@ -5,5 +5,6 @@
 @import './home.css';
 @import './timeline.css';
 @import './post.css';
+@import './figures.css';
 
 @tailwind utilities;
