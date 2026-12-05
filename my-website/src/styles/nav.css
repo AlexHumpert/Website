@@ -7,12 +7,17 @@
   transition:
     background-color var(--slow) ease,
     border-color var(--slow) ease,
-    transform var(--slow) var(--ease-out);
+    transform var(--nav-away) var(--ease-out),
+    opacity var(--nav-away) ease;
   border-bottom: 1px solid transparent;
+  --nav-away: calc(var(--slow) * 1.5);
 }
-/* A full-screen figure (the AI stack) can ask the bar to step aside: it is
-   pushed up off the top, and comes back the moment it holds focus. */
-[data-nav='away'] .site-nav:not(.is-open, :focus-within) { transform: translateY(-100%); }
+/* A full-screen figure (the AI stack) can ask the bar to step aside: it rises
+   off the top and fades as it goes, and comes back the moment it holds focus. */
+[data-nav='away'] .site-nav:not(.is-open, :focus-within) {
+  transform: translateY(-100%);
+  opacity: 0;
+}
 @media (prefers-reduced-motion: reduce) {
   .site-nav { transition: background-color var(--slow) ease, border-color var(--slow) ease; }
 }

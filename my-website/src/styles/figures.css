@@ -1,117 +1,129 @@
 /* ── Figures inside posts ───────────────────────────────────────────────── */
 
-/* The AI sovereignty stack. No frame: it stands on the page itself and takes
-   a whole screen, so when it arrives the nav steps aside (see nav.css) and
-   the stack is all there is. Owned layers catch the light; rented ones are
-   only outlines. */
+/* The AI sovereignty stack, told on scroll. Two columns: the beats on the
+   left, the drawing on the right, held on screen. Each beat's text scrolls
+   up to the reading line and stops there for a while before moving on. Its
+   arrival starts the beat's change to the drawing, which then plays on its
+   own; only the lights of the second beat follow the scroll, one layer at a
+   time. The script sets each text's fade as --fade.
+   While the figure is on screen the nav steps aside (see nav.css). Owned
+   layers catch the light; rented ones are only outlines. */
 .post-body .sov {
-  /* Wider than the text column, up to 960px, and a screen tall. */
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 100svh;
+  /* Wider than the text column, up to 1200px. */
   margin-block: var(--space-12);
-  margin-inline: calc(50% - min(50vw - var(--container-pad), 480px));
-  padding-block: var(--space-6);
+  margin-inline: calc(50% - min(50vw - var(--container-pad), 600px));
   isolation: isolate;
   --edge: var(--ground); /* the shaded sides of each plane */
+  --unfold: calc(var(--slow) * 2); /* how long the stack takes to open */
+  --line: 50svh; /* where the text stops: the middle of the screen */
 }
 [data-theme='day'] .post-body .sov { --edge: var(--ink); }
 
-.sov-head {
+.sov-scroll {
   display: grid;
-  grid-template-columns: auto auto;
-  grid-template-areas: 'tabs tabs' 'headline toggle' 'count toggle';
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-1) var(--space-8);
-  padding: 0 var(--space-6);
-}
-/* The view switch: quiet text tabs above the headline. */
-.sov-tabs {
-  grid-area: tabs;
-  display: flex;
-  justify-content: center;
-  gap: var(--space-6);
-  margin-bottom: var(--space-3);
-}
-.sov-tab {
-  position: relative;
-  padding-block: var(--space-1);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--faint);
-  transition: color var(--fast) ease;
-}
-.sov-tab:hover { color: var(--ink); }
-.sov-tab[aria-pressed='true'] { color: var(--gold-ink); }
-.sov-tab::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 1px;
-  background: var(--gold);
-  transform: scaleX(0);
-  transition: transform var(--base) var(--ease-out);
-}
-.sov-tab[aria-pressed='true']::after { transform: none; }
-.sov[data-instant] .sov-tab::after { transition: none; }
-.sov-toggle[hidden] { display: none; }
-.sov-toggle {
-  grid-area: toggle;
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--radius-pill);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.sov-toggle-option {
-  min-height: 2rem;
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--muted);
-  transition: color var(--fast) ease, background-color var(--base) var(--ease-out);
-}
-.sov-toggle-option:hover { color: var(--ink); }
-.sov-toggle-option[aria-pressed='true'] {
-  background: var(--gold);
-  color: var(--on-gold);
-}
-.post-body .sov-headline {
-  grid-area: headline;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-.post-body .sov-count {
-  grid-area: count;
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--faint);
-  font-variant-numeric: tabular-nums;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  column-gap: var(--space-8);
+  padding-inline: var(--space-6);
 }
 
-/* The stage: stack in the middle, names to its left, what each layer looks
-   like at this level to its right. The rows sit on top of the drawing. */
+/* The beats. Each one's text sticks at the reading line for as long as its
+   hold lasts: the scroll that plays the beat's change. A beat that scrubs a
+   change (lights coming on, the stack opening, the spectrum splitting) holds
+   longer than one that only swaps a drawing. The padding lets the first text
+   arrive as the drawing settles and the last leave before it goes. */
+.post-body .sov-beats {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  padding: var(--line) 0 calc(100svh - var(--line));
+  list-style: none;
+}
+.post-body .sov-beat { margin: 0 0 45svh; }
+.post-body .sov-beat:last-child { margin-bottom: 0; }
+.sov-beat-text {
+  position: sticky;
+  top: var(--line);
+  translate: 0 -50%;
+  display: grid;
+  gap: var(--space-3);
+  max-width: 27rem;
+  opacity: var(--fade, 0);
+}
+.sov-beat-hold { height: 60svh; }
+.sov-beat[data-scrub] .sov-beat-hold { height: 110svh; }
+/* The gatekeepers beat lines its title up with the top layer instead (the
+   script measures where that is, as --stick), so the market under it has
+   the whole height of the stack beside it. */
+@media (min-width: 901px) {
+  .sov-beat[data-align='top'] .sov-beat-text { top: var(--stick, var(--line)); translate: none; }
+}
+.post-body .sov-eyebrow {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+.post-body .sov-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.post-body .sov-lede {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+/* Room for the market of the layer pointed at, so nothing jumps. */
+.sov-market-slot {
+  min-height: 19rem;
+  margin-top: var(--space-3);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--slow) ease, visibility var(--slow);
+}
+/* It appears once the text has settled beside the stack. */
+.sov-beat[data-held] .sov-market-slot { opacity: 1; visibility: visible; }
+
+/* The drawing: one screen tall, held in place while the beats go by. */
+.sov-sticky {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100svh;
+  padding-block: var(--space-8) var(--space-6);
+  /* The stack is as tall as the screen allows, under the foot. */
+  --fit: calc((100svh - 11rem) * var(--ratio));
+  --stack: min(300px, 40%, var(--fit));
+  /* Names are short, the lines beside the layers longer. Without rows the
+     stack moves to the middle, so the spectrum and the countries centre. */
+  --cols: minmax(0, 0.75fr) var(--stack) minmax(0, 1.25fr);
+}
+.sov:not([data-stage='stack']) .sov-sticky { --cols: minmax(0, 1fr) var(--stack) minmax(0, 1fr); }
+
+/* The stage: stack in the middle, names to its left, a line about each
+   layer to its right. The rows sit on top of the drawing. */
 .sov-stage {
-  --stage-top: var(--space-4);
-  --stage-bottom: var(--space-6);
-  /* The stack is as wide as it can be while the whole figure (head, stack
-     and legend) still fits one screen with room to breathe around it. */
-  --fit: calc((100svh - 17rem) * var(--ratio));
-  --stack: min(320px, 36%, var(--fit));
-  --cols: 1fr var(--stack) 1fr;
+  --stage-top: 0px;
+  --stage-bottom: 0px;
   position: relative;
   display: grid;
   grid-template-columns: var(--cols);
-  padding: var(--stage-top) var(--space-6) var(--stage-bottom);
+  align-content: center;
+  min-height: 0;
+  transition: grid-template-columns var(--unfold) var(--ease-out);
 }
 .sov-stage > * { grid-row: 1; }
 
@@ -121,7 +133,60 @@
   width: 100%;
   height: auto;
   overflow: visible;
+  transition:
+    opacity var(--slow) ease,
+    scale var(--unfold) var(--ease-out),
+    translate var(--unfold) var(--ease-out);
 }
+
+/* A layer's details: the drawing on it and what flows up from it. They show
+   when --shown is 1, and come in after --details-at. */
+.sov-stack .sov-art { opacity: calc(var(--shown, 1) * var(--art, 1)); }
+.sov-stack .sov-link { opacity: calc(var(--shown, 1) * var(--flow, 1)); }
+.sov-stack :is(.sov-art, .sov-link) {
+  transition: opacity var(--slow) ease var(--details-at, 0s);
+}
+/* --fill: once a stack has opened or slid into place, the moment its
+   details start to come in, one layer after another from the bottom. */
+.sov { --fill: calc(var(--unfold) * 1.3); }
+
+/* Folded: every layer slides to the middle one, the details go, and the
+   stack reads as one plain slab, drawn larger since it is alone. When the
+   stack beat arrives it opens from the top down, and then its details come
+   in from the bottom up. */
+.sov-stack-main .sov-layer {
+  --unfold-step: var(--order);
+  transform-box: view-box;
+  transform: translateY(calc(var(--fold, 0) * var(--dy) * 1px));
+  transition:
+    opacity var(--base) ease,
+    transform var(--unfold) var(--ease-out) calc(var(--unfold) * 0.06 * var(--unfold-step));
+}
+.sov[data-stage='fold'] .sov-stack-main .sov-layer { --fold: 1; --unfold-step: 0; --shown: 0; }
+.sov[data-stage='fold'] .sov-stack-main { scale: 1.6; }
+.sov[data-stage='stack'] .sov-stack-main .sov-layer { --details-at: calc(var(--fill) + var(--i) * 90ms); }
+
+/* The spectrum: the stack shrinks and two more slide out from behind it,
+   low to the left and high to the right, as bare planes. Then, bottom to
+   top, their details come in and the middle stack takes its own states. */
+.sov-stack-copy {
+  opacity: 0;
+  scale: 0.62;
+  pointer-events: none;
+}
+.sov-stack-copy .sov-layer { --shown: 0; }
+.sov[data-stage='split'] .sov-stack-main { scale: 0.62; }
+.sov[data-stage='split'] .sov-stack-copy {
+  opacity: 1;
+  translate: calc(var(--side) * 98%) 0;
+}
+.sov[data-stage='split'] .sov-stack-copy .sov-layer { --shown: 1; }
+.sov[data-stage='split'] .sov-layer {
+  --details-at: calc(var(--unfold) + var(--i) * 90ms);
+  --lag: calc(var(--unfold) + var(--rise) * 90ms);
+}
+/* The world: the stack makes way for a row of countries. */
+.sov[data-stage='world'] .sov-stack-main { opacity: 0; scale: 0.9; }
 
 /* A layer's colour runs from ember at the bottom to gold at the top. --hi is
    that colour lit up, for lines and points of light. */
@@ -228,7 +293,7 @@
   opacity: 0;
 }
 .sov-link[data-flow='on'] .pulse { opacity: 1; }
-.sov-link[data-flow='dim'] { opacity: 0.45; }
+.sov-link[data-flow='dim'] { --flow: 0.45; }
 .sov-link[data-flow='dim'] .pulse { opacity: 0.6; }
 @media (prefers-reduced-motion: no-preference) {
   .sov-link .pulse {
@@ -275,7 +340,7 @@
 }
 
 /* ── Shared: lit, but at half strength ── */
-.sov-layer[data-state='shared'] .sov-art { opacity: 0.5; }
+.sov-layer[data-state='shared'] { --art: 0.5; }
 .sov-layer[data-state='shared'] { --bloom: 0.12; }
 
 /* ── Rented: the same drawing, as an outline in someone else's ink ── */
@@ -333,7 +398,13 @@
   width: 100%;
   height: 100%;
   text-align: left;
+  /* Only the name, the drawing and the text answer the pointer: the empty
+     space around them keeps the layer in focus, so the pointer can travel
+     to the market panel without passing over other layers. */
+  pointer-events: none;
 }
+.sov-row-hit > * { grid-row: 1; pointer-events: auto; }
+.sov-hit { grid-column: 2; align-self: stretch; }
 .sov-name,
 .sov-text {
   display: flex;
@@ -344,6 +415,7 @@
 }
 .sov-name {
   grid-column: 1;
+  justify-self: end;
   justify-content: flex-end;
   padding-right: var(--space-4);
   font-family: var(--font-display);
@@ -360,6 +432,7 @@
 }
 .sov-text {
   grid-column: 3;
+  justify-self: start;
   padding-left: var(--space-4);
   font-size: var(--text-sm);
   color: var(--muted);
@@ -370,7 +443,186 @@
 .sov-row[data-active] :is(.sov-name, .sov-text) { color: var(--gold-ink); }
 .sov-row[data-active] :is(.sov-name::after, .sov-text::before) { background: var(--gold); }
 
-.post-body .sov-detail { display: none; }
+/* Rows show only while there is one open stack. Once it has opened they
+   come in with each layer's details, from the bottom up (--n counts down
+   from the top row). */
+.post-body .sov-rows { transition: visibility 0s; }
+.sov:not([data-stage='stack']) .sov-rows { visibility: hidden; transition-delay: var(--slow); }
+.post-body .sov-row { transition: opacity var(--slow) ease; }
+.sov:not([data-stage='stack']) .sov-row { opacity: 0; }
+.sov[data-stage='stack'] .sov-row { transition-delay: calc(var(--fill) + (8 - var(--n)) * 90ms); }
+.sov-text-pct { margin-left: var(--space-2); font-variant-numeric: tabular-nums; color: var(--gold-ink); }
+.sov-text[data-rows='who'] {
+  display: grid;
+  grid-template-columns: var(--space-6) auto;
+  column-gap: var(--space-3);
+  row-gap: 0.4rem;
+}
+.sov-text[data-rows='who']::before { grid-row: 1 / 3; }
+.sov-text[data-rows='who'] > * { grid-column: 2; }
+.sov-text .sov-bar { width: 168px; }
+.sov-row[data-state='owned'] .sov-text[data-rows='ask'] { color: var(--gold-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .sov-text { animation: sovSwap var(--base) var(--ease-out) calc(var(--n) * 30ms) both; }
+}
+
+/* The countries: a grid of full stacks, lowest score at the bottom left,
+   highest at the top right. Each cell is as wide as two rows of stacks
+   allow on the screen. The one picked is lit; the rest step back. */
+.sov-world {
+  grid-column: 1 / -1;
+  align-self: center;
+  min-width: 0;
+  visibility: hidden;
+  transition: visibility var(--slow);
+}
+.sov[data-stage='world'] .sov-world { visibility: visible; }
+.sov-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-template-rows: auto repeat(var(--rows), auto) auto;
+  column-gap: var(--space-4);
+  row-gap: var(--space-5);
+  justify-items: center;
+}
+.sov-grid-end {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  opacity: 0;
+  transition: opacity var(--slow) ease;
+}
+.sov-grid-end[data-end='high'] { grid-row: 1; grid-column: -2; justify-self: end; }
+.sov-grid-end[data-end='low'] { grid-row: -2; grid-column: 1; justify-self: start; }
+.sov[data-stage='world'] .sov-grid-end { opacity: 1; transition-delay: var(--slow); }
+.sov-country {
+  grid-row: var(--row);
+  grid-column: var(--col);
+  display: grid;
+  /* One track as wide as the cell, so a long name cannot widen the stack. */
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-1);
+  width: min(100%, calc((100svh - 24rem) / var(--rows) * var(--ratio)));
+  opacity: 0;
+  translate: 0 var(--space-3);
+  transition:
+    opacity var(--slow) ease,
+    translate var(--slow) var(--ease-out);
+}
+.sov[data-stage='world'] .sov-country {
+  opacity: 1;
+  translate: 0;
+  transition-delay: calc(var(--slow) * 0.5 + var(--n) * 50ms);
+}
+.sov-country .sov-stack {
+  grid-column: auto;
+  opacity: 0.5;
+  transition: opacity var(--base) ease, translate var(--base) var(--ease-out);
+}
+.sov-country[aria-pressed='true'] .sov-stack { opacity: 1; }
+.sov-country:hover .sov-stack { translate: 0 -4px; }
+/* Ten full drawings: the soft glow under each plane is left to the main one. */
+.sov-country .sov-bloom { display: none; }
+.sov-country-name {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  line-height: 1.1;
+  text-align: center;
+  color: var(--muted);
+  transition: color var(--fast) ease;
+}
+.sov-country-score {
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+.sov-country[aria-pressed='true'] :is(.sov-country-name, .sov-country-score) { color: var(--gold-ink); }
+
+/* The picked country, told in words under the beat's text. */
+.sov-card-of { margin-left: 0.1em; font-size: 0.6em; color: var(--faint); }
+.post-body .sov-card-summary {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.post-body .sov-card-layers { display: grid; gap: var(--space-2); margin-top: var(--space-1); }
+.post-body .sov-card-layers li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+}
+.sov-card-layers .sov-key { color: var(--ink); }
+.sov-card-layers [data-state='rented'] .sov-key { color: var(--muted); }
+.sov-card-note { text-wrap: pretty; }
+.sov-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The foot: captions under the spectrum, the low-to-high axis, the key. */
+.sov-foot {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6) 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.sov-foot > * { opacity: 0; transition: opacity var(--slow) ease; }
+.sov[data-stage='split'] .sov-caps { opacity: 1; transition-delay: calc(var(--unfold) + 9 * 90ms); }
+.sov[data-stage='split'] .sov-axis { opacity: 1; transition-delay: var(--unfold); }
+.sov:is([data-stage='split'], [data-stage='world'], [data-beat='ask']) .sov-keys { opacity: 1; }
+.sov-caps {
+  position: relative;
+  width: var(--stack);
+  height: 3.8rem;
+}
+/* Each caption sits under its stack: the stacks stand 98% of a stack's
+   width apart, and a caption is narrower than that, so neighbours keep a
+   gap and longer notes wrap instead of running into each other. */
+.post-body .sov-cap {
+  position: absolute;
+  top: 0;
+  left: calc(50% + var(--side) * 98%);
+  width: 80%;
+  translate: -50% 0;
+  display: grid;
+  align-content: start;
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.3;
+  color: var(--faint);
+}
+.sov-cap strong {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--ink);
+}
+.sov-axis {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(100%, calc(var(--stack) * 2.4));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+}
+.sov-axis i {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--line-strong), var(--gold));
+}
+.sov-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-6); }
 
 .post-body .sov-legend {
   display: flex;
@@ -380,7 +632,7 @@
   margin: 0;
   padding: var(--space-2) var(--space-6) 0;
   font-size: var(--text-xs);
-  color: var(--muted);
+  color: var(--faint);
 }
 .sov-key {
   display: inline-flex;
@@ -400,63 +652,10 @@
   outline-offset: -1px;
 }
 
-/* ── Industry view ─────────────────────────────────────────────────────── */
-/* Each row repeats one unit: the largest player and its share, over one
-   thin bar of the whole market. */
-.sov-share {
-  grid-column: 3;
-  display: grid;
-  grid-template-columns: var(--space-6) auto;
-  column-gap: var(--space-3);
-  row-gap: 0.4rem;
-  align-items: center;
-  justify-content: start;
-  padding-left: var(--space-4);
-}
-.sov-share::before {
-  content: '';
-  grid-row: 1 / 3;
-  height: 1px;
-  background: var(--line-strong);
-  transition: background-color var(--fast) ease;
-}
-.sov-row[data-active] .sov-share::before { background: var(--gold); }
-.sov-share-lead {
-  grid-column: 2;
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  line-height: 1.2;
-  color: var(--ink);
-}
-.sov-share-pct {
-  font-variant-numeric: tabular-nums;
-  color: var(--gold-ink);
-}
-.sov-share > .sov-bar { grid-column: 2; }
-
-.sov-bar {
-  display: flex;
-  gap: 1px;
-  width: 168px;
-  height: 5px;
-}
-.sov-bar i,
-.sov-card-bar { border-radius: 1px; }
-.sov-bar i { flex: 0 0 calc(var(--share) * 1% - 1px); }
-.sov-bar i[data-share='lead'] { background: var(--gold); }
-.sov-bar i[data-share='next'] { background: color-mix(in oklch, var(--gold) calc(62% - var(--n) * 12%), transparent); }
-.sov-bar i[data-share='rest'] {
-  background: none;
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 28%, transparent);
-}
-.sov-row[data-active] .sov-share-lead { color: var(--gold-ink); }
-
-/* The card a layer opens: every player, where it is based, what the share
-   measures, and the sources. It sits in the right-hand column beside its
-   row, growing down from the upper layers and up from the lower ones. */
-.sov-card {
+/* ── Market panel ─────────────────────────────────────────────────────── */
+/* Who supplies the layer in focus. No box: it floats on the page at the top
+   of the left-hand side, and swaps its figures as the focus moves. */
+.sov-market {
   display: grid;
   gap: var(--space-3);
   font-size: var(--text-xs);
@@ -464,133 +663,114 @@
   color: var(--muted);
   text-align: left;
 }
-.sov-card-pop {
-  position: absolute;
-  z-index: var(--z-content);
-  right: var(--space-6);
-  top: calc(var(--stage-top) + (100% - var(--stage-top) - var(--stage-bottom)) * var(--y) / 100);
-  width: min(320px, calc((100% - var(--stack)) / 2 - var(--space-8)));
-  padding: var(--space-4);
-  border-radius: var(--radius-lg);
-  background: color-mix(in oklch, var(--bg-raised) 92%, transparent);
-  box-shadow: 0 0 0 1px var(--line-strong), var(--shadow);
-  backdrop-filter: blur(12px);
-  animation: sovCardIn var(--base) var(--ease-out);
+.post-body .sov-market p,
+.post-body .sov-market ul,
+.post-body .sov-market li { margin: 0; }
+.post-body .sov-market ul { padding: 0; list-style: none; }
+.sov-market-swap { display: grid; gap: var(--space-3); }
+.post-body .sov-market-layer {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
 }
-.sov-card-pop[data-anchor='top'] { transform: translateY(-1.5rem); }
-.sov-card-pop[data-anchor='middle'] { transform: translateY(-50%); }
-.sov-card-pop[data-anchor='bottom'] { transform: translateY(calc(-100% + 1.5rem)); }
-@keyframes sovCardIn {
-  from { opacity: 0; }
-}
-.sov-card-head {
+.post-body .sov-market-metric { color: var(--faint); text-wrap: pretty; }
+.post-body .sov-market-lead,
+.post-body .sov-market-list li {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: var(--space-3);
 }
-.post-body .sov-card p,
-.post-body .sov-card ul,
-.post-body .sov-card li { margin: 0; }
-.post-body .sov-card ul { padding: 0; list-style: none; }
-.post-body .sov-card-layer {
+.post-body .sov-market-lead {
+  margin-top: var(--space-2);
   font-family: var(--font-display);
   font-size: var(--text-lg);
   line-height: 1.1;
   color: var(--ink);
 }
-.sov-card-close {
-  width: 1.75rem;
-  height: 1.75rem;
-  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-base);
-  line-height: 1;
-  color: var(--faint);
-}
-.sov-card-close:hover { color: var(--ink); background: color-mix(in oklch, var(--ink) 8%, transparent); }
-.post-body .sov-card-metric { color: var(--faint); }
-.post-body .sov-card-players {
-  display: grid;
-  gap: var(--space-2);
-}
-.post-body .sov-card-players li {
-  display: grid;
-  grid-template-columns: 1fr 72px 4.5ch;
-  align-items: center;
-  gap: var(--space-3);
-}
-.sov-card-name {
+.sov-market-lead .sov-market-pct { color: var(--gold-ink); }
+.sov-market-name {
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
   min-width: 0;
-  font-size: var(--text-sm);
-  color: var(--ink);
 }
-.sov-card-name abbr {
-  font-size: 0.68rem;
+.sov-market-name abbr {
+  font-family: var(--font-body);
+  font-size: 0.62rem;
   font-weight: 500;
   letter-spacing: 0.06em;
   color: var(--faint);
   text-decoration: none;
 }
-.sov-card-bar {
-  height: 4px;
-  width: calc(var(--share) * 1%);
-  background: color-mix(in oklch, var(--gold) 45%, transparent);
+.sov-market-pct { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.post-body .sov-market-list { display: grid; gap: var(--space-2); }
+.post-body .sov-market-list li { font-size: var(--text-sm); color: var(--ink); }
+/* A swatch ties each name to its segment of the bar. */
+.sov-market-list .sov-market-name::before {
+  content: '';
+  flex: none;
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: color-mix(in oklch, var(--gold) calc(62% - var(--n) * 12%), transparent);
 }
-[data-share='lead'] > .sov-card-bar { background: var(--gold); }
-[data-share='rest'] > .sov-card-bar {
+.sov-market-list [data-share='rest'] { color: var(--muted); }
+.sov-market-list [data-share='rest'] .sov-market-name::before {
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 35%, transparent);
+}
+.sov-market-list .sov-market-pct { color: var(--muted); }
+.post-body .sov-market-caveat { color: var(--faint); font-style: italic; text-wrap: pretty; }
+.post-body .sov-market-sources { color: var(--faint); }
+
+/* The bar: a fixed set of segments that reshape from layer to layer. */
+.sov-bar {
+  display: flex;
+  gap: 1px;
+  width: 100%;
+  height: 5px;
+}
+.sov-bar i {
+  flex: 0 1 max(0px, calc(var(--share) * 1% - 1px));
+  border-radius: 1px;
+  transition: flex-basis var(--slow) var(--ease-out), background-color var(--base) ease;
+}
+.sov-bar i[data-share='lead'] { background: var(--gold); }
+.sov-bar i[data-share='next'] { background: color-mix(in oklch, var(--gold) calc(62% - var(--n) * 12%), transparent); }
+.sov-bar i[data-share='rest'] {
   background: none;
   box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--ink) 28%, transparent);
 }
-[data-share='rest'] > .sov-card-name { color: var(--muted); }
-.sov-card-pct {
-  white-space: nowrap;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
+.sov-market[data-instant] .sov-bar i { transition: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sov-market:not([data-instant]) .sov-market-swap { animation: sovSwap var(--base) var(--ease-out); }
 }
-[data-share='lead'] > .sov-card-pct { color: var(--gold-ink); }
-.post-body .sov-card-note { color: var(--ink); font-size: var(--text-sm); }
-.post-body .sov-card-facts { display: grid; gap: var(--space-1); }
-.post-body .sov-card-facts li { padding-left: var(--space-3); position: relative; }
-.post-body .sov-card-facts li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.65em;
-  width: 4px;
-  height: 1px;
-  background: var(--gold);
+@keyframes sovSwap {
+  from { opacity: 0; transform: translateY(3px); }
 }
-.post-body .sov-card-caveat {
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--line);
-  color: var(--faint);
-  font-style: italic;
+@media (prefers-reduced-motion: reduce) {
+  .sov-bar i { transition: none; }
 }
-.post-body .sov-card-sources { color: var(--faint); }
+
 .post-body a.sov-cite {
-  margin-left: var(--space-1);
+  margin-left: var(--space-2);
   font-variant-numeric: tabular-nums;
   color: var(--gold-ink);
   text-decoration: none;
 }
 .post-body a.sov-cite:hover { text-decoration: underline; }
 
-/* Legend keys for the bars, and the way to the sources. */
 /* On the pale day sky, faded gold disappears: fade the darker gold ink instead. */
-[data-theme='day'] .sov-bar i[data-share='next'] { background: color-mix(in oklch, var(--gold-ink) calc(62% - var(--n) * 10%), transparent); }
-[data-theme='day'] [data-share='next'] > .sov-card-bar,
-[data-theme='day'] .sov-key[data-share='next'] i { background: color-mix(in oklch, var(--gold-ink) 50%, transparent); }
-.sov-key[data-share='lead'] i { background: var(--gold); }
-.sov-key[data-share='next'] i { background: color-mix(in oklch, var(--gold) 45%, transparent); }
-.sov-key[data-share='rest'] i {
-  background: none;
-  outline: 1px solid color-mix(in oklch, var(--ink) 35%, transparent);
-  outline-offset: -1px;
-}
+[data-theme='day'] .sov-bar i[data-share='next'],
+[data-theme='day'] .sov-market-list .sov-market-name::before { background: color-mix(in oklch, var(--gold-ink) calc(62% - var(--n) * 10%), transparent); }
+[data-theme='day'] .sov-market-list [data-share='rest'] .sov-market-name::before { background: none; }
+
+/* The way to the sources. */
 .sov-sources-toggle {
   font-size: var(--text-xs);
   color: var(--faint);
@@ -618,52 +798,66 @@
 .post-body .sov-sources a { color: var(--muted); text-decoration-color: var(--line-strong); }
 .post-body .sov-sources li:focus-within a { color: var(--gold-ink); text-decoration-color: var(--gold); }
 
-/* Phones: the stack moves left, names sit beside it, and the picked layer
-   reads out underneath instead of in a third column. */
+/* Narrow screens: one column. The drawing holds the top of the screen and
+   each beat's text scrolls up underneath it. */
+@media (max-width: 900px) {
+  /* The text stops low, under the drawing. Keep in step with the script. */
+  .post-body .sov { --line: 82svh; }
+  .sov-scroll { grid-template-columns: minmax(0, 1fr); padding-inline: var(--space-4); }
+  .sov-sticky {
+    grid-column: 1;
+    grid-template-rows: minmax(0, 1fr);
+    height: 66svh;
+    padding-block: var(--space-6) 0;
+    --fit: calc((66svh - 4rem) * var(--ratio));
+  }
+  .post-body .sov-beats { position: relative; z-index: var(--z-content); pointer-events: none; }
+  .sov-beat-text { max-width: none; pointer-events: auto; }
+  .post-body .sov-title { font-size: var(--text-xl); }
+  .post-body .sov-lede { font-size: var(--text-sm); }
+  .sov-foot, .sov-market-slot { display: none; }
+}
+
+/* Phones: in the one-stack beats the stack moves left and each layer's name
+   and line stack beside it; the other beats stay centred and smaller. */
 @media (max-width: 640px) {
-  .sov-head {
-    grid-template-columns: 1fr;
-    grid-template-areas: 'tabs' 'toggle' 'headline' 'count';
-    justify-items: center;
-    gap: var(--space-2);
-    text-align: center;
+  .sov-sticky {
+    --stack: min(46%, 200px, var(--fit));
+    --cols: var(--stack) 1fr;
   }
-  .sov-stage {
-    --fit: calc((100svh - 17rem) * var(--ratio));
-    --cols: min(48%, 200px, var(--fit)) 1fr;
-    padding-inline: var(--space-4);
+  .sov:not([data-stage='stack']) .sov-sticky {
+    --stack: min(30%, var(--fit));
+    --cols: 1fr var(--stack) 1fr;
   }
-  .sov-stack { grid-column: 1; }
-  .sov-name {
+  .post-body .sov-title { font-size: var(--text-lg); }
+  .sov[data-stage='stack'] .sov-stack { grid-column: 1; }
+  .sov-row-hit { grid-template-rows: 1fr 1fr; }
+  .sov-row-hit > .sov-hit { grid-column: 1; grid-row: 1 / -1; }
+  .sov-row-hit > .sov-name {
     grid-column: 2;
-    justify-content: flex-start;
+    grid-row: 1;
+    align-self: end;
+    justify-self: start;
     padding: 0 0 0 var(--space-3);
     font-size: var(--text-sm);
   }
-  .sov-name::after { display: none; }
-  .sov-name::before {
-    content: '';
-    order: -1;
-    flex: none;
-    width: var(--space-4);
-    height: 1px;
-    background: var(--line-strong);
-  }
-  .sov-row[data-active] .sov-name::before { background: var(--gold); }
-    .sov-text, .sov-share { display: none; }
-  .sov-card-pop { display: none; }
-  .post-body .sov-detail {
+  .sov-row-hit > .sov-text {
+    grid-column: 2;
+    grid-row: 2;
     display: block;
-    min-height: 4.5em;
-    margin: 0;
-    padding: var(--space-4) var(--space-4) 0;
-    font-size: var(--text-sm);
-    line-height: 1.5;
-    color: var(--muted);
+    align-self: start;
+    justify-self: stretch;
+    min-width: 0;
+    padding-left: var(--space-3);
+    overflow: hidden;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
-  .sov-detail strong { color: var(--ink); font-weight: 600; }
+  .sov-name::after, .sov-text::before, .sov-text .sov-bar { display: none; }
+  .sov-caps { height: 4.6rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sov-body, .sov-layer { transition: none; }
+  .sov-body, .sov-layer, .sov-stack, .sov-stack-main .sov-layer, .sov-country, .sov-rows { transition: none; }
 }
