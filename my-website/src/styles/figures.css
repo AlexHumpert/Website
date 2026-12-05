@@ -1,16 +1,18 @@
 /* ── Figures inside posts ───────────────────────────────────────────────── */
 
-/* The AI sovereignty stack. A small sky like the homepage hero: night above,
-   a lit horizon, and the stack standing on the ground with minerals at the
-   bottom. Owned layers catch the light; rented ones are only outlines. */
+/* The AI sovereignty stack. No frame: it stands on the page itself and takes
+   a whole screen, so when it arrives the nav steps aside (see nav.css) and
+   the stack is all there is. Owned layers catch the light; rented ones are
+   only outlines. */
 .post-body .sov {
-  /* Wider than the text column, up to 960px. */
+  /* Wider than the text column, up to 960px, and a screen tall. */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
   margin-block: var(--space-12);
   margin-inline: calc(50% - min(50vw - var(--container-pad), 480px));
-  border-radius: var(--radius-lg);
-  background: var(--bg-sunk);
-  box-shadow: 0 0 0 1px var(--line);
-  overflow: hidden;
+  padding-block: var(--space-6);
   isolation: isolate;
   --edge: var(--ground); /* the shaded sides of each plane */
 }
@@ -23,8 +25,7 @@
   justify-content: center;
   align-items: center;
   gap: var(--space-1) var(--space-8);
-  padding: var(--space-6) var(--space-6) 0;
-  background: var(--sky-high);
+  padding: 0 var(--space-6);
 }
 /* The view switch: quiet text tabs above the headline. */
 .sov-tabs {
@@ -103,82 +104,15 @@
   --stage-top: var(--space-4);
   --stage-bottom: var(--space-6);
   /* The stack is as wide as it can be while the whole figure (head, stack
-     and legend) still fits one screen under the nav. */
-  --fit: calc((100svh - var(--nav-height) - 14.5rem) * var(--ratio));
+     and legend) still fits one screen with room to breathe around it. */
+  --fit: calc((100svh - 17rem) * var(--ratio));
   --stack: min(320px, 36%, var(--fit));
   --cols: 1fr var(--stack) 1fr;
-  --band: 1rem; /* how tall the lit band over the horizon is */
   position: relative;
   display: grid;
   grid-template-columns: var(--cols);
   padding: var(--stage-top) var(--space-6) var(--stage-bottom);
-  /* The horizon runs under the minerals layer, so the stack stands on it. */
-  --horizon: calc(var(--stage-bottom) + (100% - var(--stage-top) - var(--stage-bottom)) * var(--base));
-  background: linear-gradient(
-    in oklab to top,
-    var(--ground) 0,
-    color-mix(in oklch, var(--sky-ember) 22%, var(--ground)) var(--horizon),
-    var(--sky-ember) var(--horizon),
-    var(--sky-amber) calc(var(--horizon) + calc(0.35 * var(--band))),
-    var(--sky-warm) calc(var(--horizon) + calc(0.8 * var(--band))),
-    var(--sky-pale) calc(var(--horizon) + calc(1.5 * var(--band))),
-    var(--sky-blue) calc(var(--horizon) + calc(4.5 * var(--band))),
-    var(--sky-deep) calc(var(--horizon) + calc(14 * var(--band))),
-    var(--sky-high) 100%
-  );
 }
-.sov-sky {
-  position: absolute;
-  inset: 0 0 var(--horizon) 0;
-  pointer-events: none;
-}
-.sov-sky .stars {
-  inset: 0;
-  height: 100%;
-  animation: none;
-}
-/* The sun under the horizon. It rises as the stack is lit: a country that
-   owns its ground gets its own dawn. */
-.sov-sun {
-  position: absolute;
-  left: 50%;
-  bottom: var(--horizon);
-  width: min(760px, 120%);
-  aspect-ratio: 2.4;
-  translate: -50% 50%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in oklch, var(--sky-warm) 85%, transparent),
-    color-mix(in oklch, var(--sky-amber) 55%, transparent) 30%,
-    color-mix(in oklch, var(--sky-ember) 22%, transparent) 62%,
-    transparent
-  );
-  opacity: 0.35;
-  scale: 0.7 0.6;
-  transition: opacity 1400ms var(--ease-out), scale 1400ms var(--ease-out);
-  pointer-events: none;
-}
-.sov[data-mode='maximal'] .sov-sun { opacity: 1; scale: 1; }
-
-/* The stack's light lying on the ground below the horizon. */
-.sov-reflection {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: min(260px, 30%);
-  height: var(--horizon);
-  translate: -50% 0;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in oklch, var(--sky-amber) 55%, transparent),
-    transparent 80%
-  );
-  filter: blur(14px);
-  opacity: 0.2;
-  transition: opacity 1400ms var(--ease-out);
-  pointer-events: none;
-}
-.sov[data-mode='maximal'] .sov-reflection { opacity: 0.85; }
 .sov-stage > * { grid-row: 1; }
 
 .sov-stack {
@@ -444,8 +378,7 @@
   justify-content: center;
   gap: var(--space-2) var(--space-6);
   margin: 0;
-  padding: var(--space-2) var(--space-6) var(--space-4);
-  background: var(--ground);
+  padding: var(--space-2) var(--space-6) 0;
   font-size: var(--text-xs);
   color: var(--muted);
 }
@@ -671,8 +604,7 @@
   columns: 2 280px;
   column-gap: var(--space-8);
   margin: 0;
-  padding: 0 var(--space-6) var(--space-6) calc(var(--space-6) + 1.5em);
-  background: var(--ground);
+  padding: var(--space-4) var(--space-6) 0 calc(var(--space-6) + 1.5em);
   font-size: var(--text-xs);
   line-height: 1.5;
   color: var(--faint);
@@ -697,9 +629,8 @@
     text-align: center;
   }
   .sov-stage {
-    --fit: calc((100svh - var(--nav-height) - 15rem) * var(--ratio));
+    --fit: calc((100svh - 17rem) * var(--ratio));
     --cols: min(48%, 200px, var(--fit)) 1fr;
-    --band: 0.55rem;
     padding-inline: var(--space-4);
   }
   .sov-stack { grid-column: 1; }
@@ -726,7 +657,6 @@
     min-height: 4.5em;
     margin: 0;
     padding: var(--space-4) var(--space-4) 0;
-    background: var(--ground);
     font-size: var(--text-sm);
     line-height: 1.5;
     color: var(--muted);
@@ -735,5 +665,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sov-body, .sov-layer, .sov-sun, .sov-reflection { transition: none; }
+  .sov-body, .sov-layer { transition: none; }
 }

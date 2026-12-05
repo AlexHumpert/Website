@@ -27,7 +27,6 @@ export const W = 2 * A + 2 * PAD;
 export const H = PAD_TOP + LAST * GAP + 2 * B + T + PAD;
 const CX = W / 2;
 export const RATIO = W / H; // width over height, so CSS can size the stack to fit a screen
-export const BASE = PAD / H; // the share of the height below the bottom plane
 export const centerY = (i) => PAD_TOP + B + (LAST - i) * GAP;
 
 // A point on a plane: u runs back-left to front-right, v back-right to

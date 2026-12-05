@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
-import Stars from '../Stars';
+import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../../tactile/pointer';
 import { INDUSTRY, SOURCES } from '../../data/stackIndustry';
-import { ART, BASE, GAP, H, LINKS, RATIO, W, centerY, planeLeft, planeRight, planeRim, planeTop } from './stackArt';
+import { ART, GAP, H, LINKS, RATIO, W, centerY, planeLeft, planeRight, planeRim, planeTop } from './stackArt';
 
 // The AI stack as a country sees it, minerals in the ground to apps on top.
 // Each layer is either owned at home, shared, or rented from abroad, and the
@@ -54,6 +53,26 @@ export default function SovereigntyStack() {
   const rising = shownMode === 'maximal';
   const focus = pinned ?? active;
 
+  // While the figure fills the screen the nav steps aside, so the stack is
+  // the whole view. It counts as arrived once its top passes a line a tenth
+  // of the way down the screen, and as gone once its bottom does.
+  const figureRef = useRef(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) root.dataset.nav = 'away';
+        else delete root.dataset.nav;
+      },
+      { rootMargin: '-10% 0px -90% 0px' },
+    );
+    observer.observe(figureRef.current);
+    return () => {
+      observer.disconnect();
+      delete root.dataset.nav;
+    };
+  }, []);
+
   useEffect(() => {
     if (pinned === null) return undefined;
     const onKey = (event) => event.key === 'Escape' && setPinned(null);
@@ -84,6 +103,7 @@ export default function SovereigntyStack() {
 
   return (
     <figure
+      ref={figureRef}
       className="sov"
       data-mode={shownMode}
       data-view={view}
@@ -123,17 +143,10 @@ export default function SovereigntyStack() {
 
       <div
         className="sov-stage"
-        style={{ '--ratio': RATIO, '--base': BASE }}
+        style={{ '--ratio': RATIO }}
         onPointerLeave={() => setActive(null)}
         onClick={(event) => event.target === event.currentTarget && setPinned(null)}
       >
-        <div className="sov-sky" aria-hidden="true">
-          <Stars />
-        </div>
-
-        <div className="sov-sun" aria-hidden="true" />
-        <div className="sov-reflection" aria-hidden="true" />
-
         <svg className="sov-stack" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
           <defs>
             {/* Light falling on each plane from the back corner. */}

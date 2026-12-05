@@ -4,8 +4,17 @@
   inset: 0 0 auto 0;
   z-index: var(--z-nav);
   height: var(--nav-height);
-  transition: background-color var(--slow) ease, border-color var(--slow) ease;
+  transition:
+    background-color var(--slow) ease,
+    border-color var(--slow) ease,
+    transform var(--slow) var(--ease-out);
   border-bottom: 1px solid transparent;
+}
+/* A full-screen figure (the AI stack) can ask the bar to step aside: it is
+   pushed up off the top, and comes back the moment it holds focus. */
+[data-nav='away'] .site-nav:not(.is-open, :focus-within) { transform: translateY(-100%); }
+@media (prefers-reduced-motion: reduce) {
+  .site-nav { transition: background-color var(--slow) ease, border-color var(--slow) ease; }
 }
 /* Once the page moves under it, the bar frosts over so text never collides. */
 .site-nav.is-scrolled {
