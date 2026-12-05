@@ -18,14 +18,16 @@
 export const A = 112; // half width of a plane
 const B = A / 2; // half height
 const T = 4; // plane thickness
-export const GAP = 88; // distance between layers
-const PAD_TOP = 54; // room for the card floating over the top layer
+export const GAP = 72; // distance between layers
+const PAD_TOP = 42; // room for the card floating over the top layer
 const PAD = 14;
 export const COUNT = 9;
 const LAST = COUNT - 1;
 export const W = 2 * A + 2 * PAD;
 export const H = PAD_TOP + LAST * GAP + 2 * B + T + PAD;
 const CX = W / 2;
+export const RATIO = W / H; // width over height, so CSS can size the stack to fit a screen
+export const BASE = PAD / H; // the share of the height below the bottom plane
 export const centerY = (i) => PAD_TOP + B + (LAST - i) * GAP;
 
 // A point on a plane: u runs back-left to front-right, v back-right to
@@ -72,7 +74,8 @@ const ring = (cy, r, h = 0) => {
   return { cx: x, cy: y, rx: (r * A) / R2, ry: (r * B) / R2 };
 };
 
-// A path, drawn as a line plus (optionally) a pulse running along it.
+// A path, drawn as a line plus (optionally) spheres of light climbing it.
+// Every flow runs from the layer below to the layer above.
 function Flow({ d, pulse, k = 0 }) {
   return (
     <>
@@ -120,7 +123,7 @@ function Minerals({ cy }) {
       if (rand() < 0.28) continue;
       const [x, y] = iso(cy, u + (rand() - 0.5) * 0.1, v + (rand() - 0.5) * 0.1);
       const hot = rand() > 0.86;
-      ore.push(<circle key={`${u}${v}`} className={hot ? 'd hot' : 'd'} cx={x} cy={y} r={hot ? 1.5 : 0.6 + rand()} />);
+      ore.push(<circle key={`${u}${v}`} className={hot ? 'd hot blink' : 'd'} style={hot ? { '--k': ore.length % 6 } : undefined} cx={x} cy={y} r={hot ? 1.5 : 0.6 + rand()} />);
     }
   }
   return (
@@ -206,8 +209,8 @@ function Compute({ cy }) {
     return (
       <g key={`${r.u}${r.v}`}>
         <Box cy={cy} {...r} />
-        {[4, 8, 12].map((h) => (
-          <circle key={h} className="d hot small" cx={x - 4} cy={y - h + 1} r="0.9" />
+        {[4, 8, 12].map((h, k) => (
+          <circle key={h} className="d hot small blink" style={{ '--k': (r.u * 7 + r.v * 5 + k * 3) % 6 }} cx={x - 4} cy={y - h + 1} r="0.9" />
         ))}
       </g>
     );
@@ -224,7 +227,7 @@ function Cloud({ cy }) {
       {at.map(([x, y], k) => (
         <g key={k}>
           <ellipse className="l faint" cx={x} cy={y} rx="7" ry="3.5" />
-          <circle className="d hot" cx={x} cy={y} r="2.2" />
+          <circle className="d hot blink" style={{ '--k': k % 6 }} cx={x} cy={y} r="2.2" />
         </g>
       ))}
     </>
@@ -239,7 +242,7 @@ function Data({ cy }) {
     for (let j = 0; j <= 13; j++) {
       const [x, y] = iso(cy, -0.86 + i * step, -0.86 + j * step);
       const hot = rand() > 0.9;
-      dots.push(<circle key={`${i}-${j}`} className={hot ? 'd hot small' : 'd'} cx={x} cy={y} r={hot ? 1.2 : 0.85} style={hot ? undefined : { opacity: 0.35 + rand() * 0.65 }} />);
+      dots.push(<circle key={`${i}-${j}`} className={hot ? 'd hot small blink' : 'd'} cx={x} cy={y} r={hot ? 1.2 : 0.85} style={hot ? { '--k': (i + j) % 6 } : { opacity: 0.35 + rand() * 0.65 }} />);
     }
   }
   return dots;
@@ -260,7 +263,7 @@ function Models({ cy }) {
         return <circle key={`${u}${v}`} className="d hot" cx={x} cy={y} r="2" />;
       })}
       <ellipse className="l faint" cx={bx} cy={by} rx="14" ry="7" />
-      <circle className="orb-glow" cx={ox} cy={oy} r="15" />
+      <circle className="orb-glow breathe" cx={ox} cy={oy} r="15" />
       <circle className="d hot orb" cx={ox} cy={oy} r="6" />
     </>
   );
@@ -284,8 +287,10 @@ function Applications({ cy }) {
       ))}
       <polygon className="shadow" points={card(fu, fv, fdu, fdv)} filter="url(#sov-soft)" />
       <path className="l faint" d={`M${sx} ${sy} V${sy - fh}`} />
-      <polygon className="f card lifted" points={card(fu, fv, fdu, fdv, fh)} />
-      {lines(fu, fv, fdu, fdv, fh)}
+      <g className="bob" style={{ '--k': 0 }}>
+        <polygon className="f card lifted" points={card(fu, fv, fdu, fdv, fh)} />
+        {lines(fu, fv, fdu, fdv, fh)}
+      </g>
     </>
   );
 }
@@ -310,22 +315,24 @@ function Exposure({ cy, up }) {
     return (
       <g key={m.u}>
         <polygon className="beam" points={pts(apex, a, b)} />
-        <path className="l" d={straight(apex, iso(up, mu * 0.8, mv))} />
+        <Flow d={straight(apex, iso(up, mu * 0.8, mv))} pulse k={m.u * 3 + 3} />
       </g>
     );
   });
 }
 
 function Packaging({ cy, up }) {
-  return PACKAGES.map(([u, v, h]) => {
+  return PACKAGES.map(([u, v, h], k) => {
     const [x, y] = iso(cy, u, v);
     return (
       <g key={`${u}${v}`}>
-        <path className="l faint" d={`M${x} ${y} V${y - h}`} />
-        <Box cy={cy} u={u - 0.06} v={v - 0.06} du={0.12} dv={0.12} h={7} z={h} className="cube" />
+        <Flow d={`M${x} ${y} V${y - h}`} pulse k={k} />
+        <g className="bob" style={{ '--k': k }}>
+          <Box cy={cy} u={u - 0.06} v={v - 0.06} du={0.12} dv={0.12} h={7} z={h} className="cube" />
+        </g>
       </g>
     );
-  }).concat(<path key="top" className="l faint" d={straight(iso(cy, 0, 0), iso(up, 0, 0))} />);
+  }).concat(<Flow key="top" d={straight(iso(cy, 0, 0), iso(up, 0, 0))} pulse k={6} />);
 }
 
 function Power({ cy, up }) {
