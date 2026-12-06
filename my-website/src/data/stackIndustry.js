@@ -26,7 +26,7 @@ export const INDUSTRY = [
   },
   {
     layer: 'Chip tools',
-    metric: 'Share of lithography machine sales, by value, 2024',
+    metric: 'Share of chip-printing (lithography) machine sales, by value, 2024',
     players: [co('ASML', 'NL', 94.1), co('Canon', 'JP', 3.4), co('Nikon', 'JP', 2.5)],
     note: 'One Dutch company makes nearly all of the machines that print chips, and it is the only maker of the most advanced kind.',
     facts: [
@@ -65,7 +65,7 @@ export const INDUSTRY = [
     layer: 'Compute',
     metric: 'Share of the world’s AI computing power owned, Q4 2025',
     players: [co('Google', 'US', 24.8), co('Microsoft', 'US', 16.8), co('Amazon', 'US', 12.1), co('Meta', 'US', 11.3), co('Oracle', 'US', 5.6)],
-    restLabel: 'Everyone else, incl. neoclouds and governments',
+    restLabel: 'Everyone else, incl. smaller AI clouds and governments',
     note: 'Five American companies own about 71% of the world’s AI computing power.',
     facts: [
       '72% of the AI computing power delivered since 2022 sits in the US, about 10% in China and 5% in the EU.',
@@ -95,14 +95,14 @@ export const INDUSTRY = [
       'Google’s search crawler, which also feeds its AI, crawls more than all of these together.',
       'In one year (2023–24), sites blocking AI crawlers went from under 3% to about 28% of the most-used training sources.',
     ],
-    caveat: 'A proxy: crawling is not training, and licensed or in-house data, such as YouTube’s, is not counted.',
+    caveat: 'A stand-in. Crawlers are the bots that copy web pages for AI. Copying is not training, and licensed or in-house data, such as YouTube’s, is not counted.',
     sources: ['cloudflare-crawlers', 'data-provenance'],
   },
   {
     layer: 'Models',
     metric: 'Share of US enterprise spending on model APIs, 2026',
     players: [co('Anthropic', 'US', 55), co('OpenAI', 'US', 31), co('Google', 'US', 9)],
-    restLabel: 'xAI and open-weight models',
+    restLabel: 'xAI and open models',
     note: 'Three American labs take about 95% of what businesses spend on models. The long tail of free, open-weight models comes mostly from China.',
     facts: [
       'Chinese labs made 56% of open-model downloads by March 2026, led by Alibaba’s Qwen at 46%. US labs made 35%.',

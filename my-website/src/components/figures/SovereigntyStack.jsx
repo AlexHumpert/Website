@@ -16,7 +16,7 @@ import { ART, GAP, H, LINKS, RATIO, W, centerY, planeLeft, planeRight, planeRim,
 const NAMES = ['Minerals', 'Chip tools', 'Chips', 'Energy', 'Compute', 'Cloud', 'Data', 'Models', 'Applications'];
 const LAST = NAMES.length - 1;
 
-const STATE_LABEL = { owned: 'Held at home', shared: 'Shared', rented: 'Rented from abroad' };
+const STATE_LABEL = { owned: 'Owned at home', shared: 'Shared', rented: 'Rented from abroad' };
 const SOURCE_NUMBER = new Map(SOURCES.map((source, n) => [source.id, n + 1]));
 // Shares as people read them: whole numbers, one decimal below 10%.
 const pct = (share) => `${share >= 10 ? Math.round(share) : Math.round(share * 10) / 10}%`;
@@ -28,13 +28,24 @@ const FOLD_GAP = 7;
 const foldShift = (i) => (centerY(4) - centerY(i)) * (1 - FOLD_GAP / GAP);
 
 const uniform = (state) => NAMES.map(() => state);
-const heldBy = (states) => states.filter((state) => state === 'owned').length;
+const count = (states, wanted) => states.filter((state) => state === wanted).length;
 
-// The beat's line under its title. The last one speaks about the picked country.
+// Counts in a sentence are spelled out, as "nine layers" is everywhere else.
+const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+// Countries that take "the" at the start of a sentence.
+const ARTICLE = new Set(['United States', 'UAE']);
+
+// The beat's line under its title. The last one speaks about the picked
+// country, in the words the lines beside its layers use: a layer it shares
+// is one it leans on someone for, a layer it rents is one it has to ask for.
 function bodyOf(beat, country) {
   if (beat.id !== 'ask') return beat.body;
-  const held = heldBy(country.states);
-  return `${country.name} holds ${held} of the 9 switches. For the other ${9 - held}, it has to ask someone. No country can hold all nine, so each has to decide which ones it cannot afford to let someone else hold.`;
+  const owned = count(country.states, 'owned');
+  const shared = count(country.states, 'shared');
+  const rented = count(country.states, 'rented');
+  const name = ARTICLE.has(country.name) ? `The ${country.name}` : country.name;
+  const rest = rented === 1 ? 'the last one' : `the other ${WORDS[rented]}`;
+  return `${name} owns ${WORDS[owned]} of the nine layers. For ${WORDS[shared]}, it leans on someone else. For ${rest}, it has to ask. No country can own all nine, so each has to choose which layers it cannot afford to rent.`;
 }
 
 // The three layers someone switched off, and who did it.
@@ -44,7 +55,7 @@ const CUTS = new Map(BEATS.filter((entry) => entry.cut).map((entry) => [entry.la
 function lineOf(rows, i, state, country) {
   const leader = INDUSTRY[i].players[0];
   if (rows === 'what') return WHAT[i];
-  if (rows === 'cuts') return CUTS.has(i) ? `Cut off by ${CUTS.get(i).toLowerCase()}` : '';
+  if (rows === 'cuts') return CUTS.has(i) ? `Switched off by ${CUTS.get(i).toLowerCase()}` : '';
   if (rows === 'ask') {
     const who = country.ask[i];
     if (state === 'rented') return `Has to ask ${who}`;
@@ -279,13 +290,13 @@ export default function SovereigntyStack() {
             <Stack className="sov-stack sov-stack-main" states={states} focus={focus} solo={solo} ghost={ghost} defs />
 
             {/* The layer on its own: its name above it, and once it has been
-                switched off, who decided. */}
+                switched off, who did it. */}
             <div className="sov-solo" aria-hidden="true">
               <p key={solo} className="sov-solo-name">{solo !== null && NAMES[solo]}</p>
               <p className="sov-cut" data-shown={(beat.cut && power === 'off') || undefined}>
                 {beat.cut && (
                   <>
-                    Decided by <strong>{beat.cut.toLowerCase()}</strong>
+                    Switched off by <strong>{beat.cut.toLowerCase()}</strong>
                   </>
                 )}
               </p>
@@ -342,7 +353,7 @@ export default function SovereigntyStack() {
                 story under the beat's text. */}
             <div className="sov-world" aria-hidden={beat.stage !== 'world' || undefined}>
               <div className="sov-grid" style={{ '--columns': COLUMNS, '--rows': ROWS }}>
-                <span className="sov-grid-end" data-end="high">Higher</span>
+                <span className="sov-grid-end" data-end="high">Highest</span>
                 {COUNTRIES.map((entry, n) => (
                   <button
                     key={entry.name}
@@ -362,7 +373,7 @@ export default function SovereigntyStack() {
                     <span className="sov-country-score">{entry.score}</span>
                   </button>
                 ))}
-                <span className="sov-grid-end" data-end="low">Lower</span>
+                <span className="sov-grid-end" data-end="low">Lowest</span>
               </div>
             </div>
           </div>
@@ -394,7 +405,7 @@ export default function SovereigntyStack() {
       </div>
 
       <figcaption className="sov-legend">
-        <span>Countries scored from public sources as of December 2026. Several calls are close.</span>
+        <span>Scores use public sources as of December 2026. Some were close calls.</span>
         <button
           type="button"
           className="sov-sources-toggle"
@@ -533,7 +544,7 @@ function ShareBar({ entry }) {
 }
 
 // One country's stack, told in words: its score and headline, then each
-// layer from the top, with whether it is held, shared or rented and who the
+// layer from the top, with whether it is owned, shared or rented and who the
 // major players there are. No box, like the market beside the gatekeepers.
 function CountryCard({ country }) {
   const notes = COUNTRY_NOTES[country.name];

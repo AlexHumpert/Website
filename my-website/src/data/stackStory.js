@@ -9,7 +9,7 @@
 // layer: for 'layer', which one: 0 (minerals) to 8 (applications).
 // points: short notes under the title, in place of a body.
 // cut:   who switched that layer off. The layer runs as the text arrives,
-//        then cuts out, and the drawing names who decided.
+//        then cuts out, and the drawing names who did it.
 // rows:  what the line beside each layer says: 'cuts', 'what', 'who' or
 //        'ask'. With 'cuts', the layers nobody cut step back.
 // align: 'top' lines the beat's title up with the top of the drawing (the
@@ -24,18 +24,18 @@ export const BEATS = [
     id: 'switch',
     stage: 'fold',
     title: 'Every country now has an off switch.',
-    body: 'Most don’t know where it is, or who is holding it.',
+    body: 'Most don’t know where it is, or who holds it.',
   },
   {
     id: 'company',
     stage: 'layer',
     layer: 8,
-    cut: 'One company',
+    cut: 'A company',
     eyebrow: 'February 2021',
     title: 'Australia woke up and the news was gone.',
     points: [
       'Parliament moved to make Facebook pay for news.',
-      'Facebook blocked news for the whole country.',
+      'Facebook answered by blocking news for the whole country.',
       'Health and fire service pages went dark too, in a week of catastrophic fire danger.',
       'Within days, the government changed the law.',
     ],
@@ -46,23 +46,25 @@ export const BEATS = [
     layer: 4,
     cut: 'An ally',
     eyebrow: 'January 2025',
-    title: 'Washington sorted the world into three tiers for AI chips.',
+    title: 'Most of the EU was told how much AI computing it could build.',
     points: [
-      '17 of the EU’s 27 members were capped on how much computing they could build.',
-      'Among them Poland, Portugal, Greece and the Baltic states, all NATO allies.',
-      'The rule was dropped four months later. The power to write it was not.',
+      'Washington sorted the world into three tiers for AI chips.',
+      '17 of the EU’s 27 members landed in the second tier, under a cap.',
+      'Among them were Poland, Portugal, Greece and the Baltic states, all NATO allies.',
+      'Washington dropped the rule four months later. It can still write another.',
     ],
   },
   {
     id: 'rival',
     stage: 'layer',
     layer: 2,
-    cut: 'A rival state',
+    cut: 'A rival',
     eyebrow: 'October 2025',
-    title: 'Beijing stopped one company’s chips at the border. Within days, Europe’s carmakers warned their lines could stop.',
+    title: 'Europe’s carmakers warned their lines could stop within days.',
     points: [
-      'It answered the Dutch government taking control of the chipmaker, Nexperia.',
-      'Not AI chips: simple, cheap parts, with no quick way to replace them.',
+      'The Dutch government took control of Nexperia, a Chinese-owned chipmaker.',
+      'Beijing answered by banning exports of Nexperia’s chips from China.',
+      'These were not AI chips. They were simple, cheap parts with no quick replacement.',
       'Bosch got ready to send workers home.',
     ],
   },
@@ -72,15 +74,15 @@ export const BEATS = [
     rows: 'cuts',
     eyebrow: 'Three switches',
     title: 'A company. An ally. A rival. None of them asked.',
-    body: 'Each switch sat at a different layer: the apps people use, the computers behind them, the chips inside those. Each time, a country found out it was renting something it thought it owned.',
+    body: 'Each time, a country found out it was renting something it thought it owned. The three switches sat at three different layers: applications, compute and chips.',
   },
   {
     id: 'stack',
     stage: 'stack',
     rows: 'what',
-    eyebrow: 'What it is',
-    title: 'There are nine layers. AI runs on all of them.',
-    body: 'From the minerals in the ground to the apps people use, each rests on the one beneath it, and each has a switch. Hospitals, banks and armies are moving onto all nine.',
+    eyebrow: 'The nine layers',
+    title: 'AI runs on nine layers, and each has a switch.',
+    body: 'Hospitals, banks and armies are moving onto all nine. Each layer rests on the one beneath it, from the minerals in the ground to the apps people use. Together they make the AI stack.',
   },
   {
     id: 'gatekeepers',
@@ -88,23 +90,23 @@ export const BEATS = [
     rows: 'who',
     align: 'top',
     eyebrow: 'Who holds the switches',
-    title: 'Every layer has a gatekeeper.',
-    body: 'In 5 of 9 layers, one company or country has more than half. Point at a layer to see who else is there.',
+    title: 'In five of the nine layers, one supplier has more than half.',
+    body: 'Whoever supplies a layer holds its switch. Each line shows a layer’s biggest supplier. Point at a layer to see the rest.',
   },
   {
     id: 'spectrum',
     stage: 'split',
-    eyebrow: 'A spectrum',
-    title: 'Nobody holds all nine switches.',
-    body: 'Sovereignty is how many a country holds itself, and how many it shares. Most hold the rules and rent the machinery.',
+    eyebrow: 'Owned, shared or rented',
+    title: 'No country owns all nine layers.',
+    body: 'Each layer is owned at home, rented from abroad, or shared, which is some of both. The more layers a country owns, the higher its sovereignty. Most own their data and energy, and rent their minerals, chip tools and chips.',
   },
   {
     id: 'world',
     stage: 'world',
-    eyebrow: 'Every country',
-    title: 'Every country holds a different set.',
+    eyebrow: 'Ten countries',
+    title: 'Only the US and China own more than half.',
     align: 'top',
-    body: 'Scored out of 100 for the layers each holds: lowest at the bottom left, highest at the top right. Point at one to see its stack.',
+    body: 'Scores run from 0 to 100. An owned layer counts in full, a shared layer counts half. Point at a country to see its stack.',
   },
   {
     id: 'ask',
@@ -116,35 +118,38 @@ export const BEATS = [
   },
 ];
 
-// What each layer is, bottom (minerals) to top (applications).
+// What each layer is, bottom (minerals) to top (applications). Every line
+// has the same shape, and none says "rented": that word is a layer's state.
 export const WHAT = [
-  'Gallium, rare earths, high-purity quartz',
+  'The raw materials chips are made from',
   'The machines and software that make chips',
   'The processors that do the maths',
   'The power that keeps it all running',
-  'Data centres full of AI chips',
-  'Computing rented out on demand',
-  'What models learn from, and are fed',
+  'The data centres full of AI chips',
+  'The computing sold by the hour',
+  'The information models learn from',
   'The trained systems that do the thinking',
   'The assistants and tools people use',
 ];
 
-// Where a layer sits for a country: held at home, shared, or rented abroad.
+// Where a layer sits for a country: owned at home, shared, or rented abroad.
+// The copy uses these three words for a layer and nothing else: a country
+// owns, shares or rents a layer, and whoever owns it holds its switch.
 // Strings run bottom (minerals) to top (applications): o, s or r per layer.
 const STATE = { o: 'owned', s: 'shared', r: 'rented' };
 const profile = (code) => [...code].map((letter) => STATE[letter]);
 
 // The three stacks of the spectrum beat.
 export const SPECTRUM = [
-  { label: 'Low', note: 'Holds 1, shares 2', states: profile('rrrsrrsro') },
-  { label: 'Middle', note: 'Holds 2, shares 3', states: profile('rrrsrsoso') },
-  { label: 'High', note: 'Holds 7, shares 1', states: profile('srooooooo') },
+  { label: 'Low', note: 'Owns 1, shares 2', states: profile('rrrsrrsro') },
+  { label: 'Middle', note: 'Owns 2, shares 3', states: profile('rrrsrsoso') },
+  { label: 'High', note: 'Owns 7, shares 1', states: profile('srooooooo') },
 ];
 
 // Ten countries, scored as of December 2026. The evidence, sources and close
 // calls behind every letter are in research/reports/AI sovereignty country
 // scores.md. `ask` names, per layer, who the country depends on, or for a
-// layer it holds, who holds it at home.
+// layer it owns, who owns it at home.
 export const COUNTRIES = [
   {
     name: 'Kenya',
@@ -154,12 +159,12 @@ export const COUNTRIES = [
   {
     name: 'Taiwan',
     states: profile('rrsssrsrr'),
-    ask: ['China', 'ASML', 'Nvidia', 'LNG suppliers', 'Nvidia', 'AWS', 'Google', 'Meta', 'OpenAI'],
+    ask: ['China', 'ASML', 'Nvidia', 'gas exporters', 'Nvidia', 'AWS', 'Google', 'Meta', 'OpenAI'],
   },
   {
     name: 'Germany',
     states: profile('rsrssrosr'),
-    ask: ['China', 'ASML', 'Nvidia', 'EU neighbours', 'US hyperscalers', 'AWS', 'German institutions', 'OpenAI', 'OpenAI'],
+    ask: ['China', 'ASML', 'Nvidia', 'EU neighbours', 'US cloud giants', 'AWS', 'German institutions', 'OpenAI', 'OpenAI'],
   },
   {
     name: 'Brazil',
@@ -169,7 +174,7 @@ export const COUNTRIES = [
   {
     name: 'France',
     states: profile('rrrosroor'),
-    ask: ['China', 'Synopsys', 'Nvidia', 'EDF', 'US hyperscalers', 'AWS', 'French institutions', 'Mistral AI', 'OpenAI'],
+    ask: ['China', 'Synopsys', 'Nvidia', 'EDF', 'US cloud giants', 'AWS', 'French institutions', 'Mistral AI', 'OpenAI'],
   },
   {
     name: 'India',
@@ -179,7 +184,7 @@ export const COUNTRIES = [
   {
     name: 'South Korea',
     states: profile('rrssssoor'),
-    ask: ['China', 'ASML', 'Nvidia', 'LNG suppliers', 'Nvidia', 'AWS', 'Naver', 'LG AI Research', 'OpenAI'],
+    ask: ['China', 'ASML', 'Nvidia', 'gas exporters', 'Nvidia', 'AWS', 'Naver', 'LG AI Research', 'OpenAI'],
   },
   {
     name: 'UAE',
@@ -189,7 +194,7 @@ export const COUNTRIES = [
   {
     name: 'United States',
     states: profile('rssoooooo'),
-    ask: ['China', 'ASML', 'TSMC', 'US grid', 'US hyperscalers', 'AWS', 'US platforms', 'OpenAI', 'OpenAI'],
+    ask: ['China', 'ASML', 'TSMC', 'US grid', 'US cloud giants', 'AWS', 'US platforms', 'OpenAI', 'OpenAI'],
   },
   {
     name: 'China',
@@ -200,7 +205,7 @@ export const COUNTRIES = [
   .map((country) => ({ ...country, score: scoreOf(country.states) }))
   .sort((a, b) => a.score - b.score);
 
-// 0 to 100: two points for each layer held, one for each shared.
+// 0 to 100: two points for each layer owned, one for each shared.
 function scoreOf(states) {
   const points = states.reduce((sum, state) => sum + (state === 'owned' ? 2 : state === 'shared' ? 1 : 0), 0);
   return Math.round((points / (states.length * 2)) * 100);
