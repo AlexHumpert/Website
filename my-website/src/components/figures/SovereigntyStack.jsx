@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../../tactile/pointer';
 import { INDUSTRY, SOURCES } from '../../data/stackIndustry';
 import { BEATS, COUNTRIES, SPECTRUM, WHAT } from '../../data/stackStory';
@@ -9,9 +9,9 @@ import { ART, GAP, H, LINKS, RATIO, W, centerY, planeLeft, planeRight, planeRim,
 // scroll by like ordinary text, each one fading in as it reaches the middle
 // of the screen and out as it leaves. The drawing stays on screen on the
 // right and changes with the beat in view: the stack starts folded into one
-// slab, opens into its nine layers, names who holds each one, splits into a
-// spectrum, becomes a row of countries, and ends on the country the reader
-// picked.
+// slab, shows three layers on their own as someone switches each off, opens
+// into all nine, names who holds each one, splits into a spectrum, becomes a
+// grid of countries, and ends on the country the reader picked.
 
 const NAMES = ['Minerals', 'Chip tools', 'Chips', 'Energy', 'Compute', 'Cloud', 'Data', 'Models', 'Applications'];
 const LAST = NAMES.length - 1;
@@ -34,13 +34,17 @@ const heldBy = (states) => states.filter((state) => state === 'owned').length;
 function bodyOf(beat, country) {
   if (beat.id !== 'ask') return beat.body;
   const held = heldBy(country.states);
-  return `${country.name} holds ${held} of 9 layers. For the other ${9 - held}, it has to ask someone. And as each layer narrows to fewer hands, even the strongest countries end up asking the same few.`;
+  return `${country.name} holds ${held} of the 9 switches. For the other ${9 - held}, it has to ask someone. No country can hold all nine, so each has to decide which ones it cannot afford to let someone else hold.`;
 }
+
+// The three layers someone switched off, and who did it.
+const CUTS = new Map(BEATS.filter((entry) => entry.cut).map((entry) => [entry.layer, entry.cut]));
 
 // What the line beside a layer says in each beat.
 function lineOf(rows, i, state, country) {
   const leader = INDUSTRY[i].players[0];
   if (rows === 'what') return WHAT[i];
+  if (rows === 'cuts') return CUTS.has(i) ? `Cut off by ${CUTS.get(i).toLowerCase()}` : '';
   if (rows === 'ask') {
     const who = country.ask[i];
     if (state === 'rented') return `Has to ask ${who}`;
@@ -64,16 +68,25 @@ export default function SovereigntyStack() {
   const [showSources, setShowSources] = useState(false);
   const [keyed, setKeyed] = useState(false);
 
+  const [power, setPower] = useState('on');
+
   const beat = BEATS[step];
   const country = COUNTRIES.find((entry) => entry.name === countryName);
   const states =
     beat.stage === 'fold'
       ? NAMES.map((_, i) => (beat.scrub === 'light' && i < lit ? 'shared' : 'rented'))
-      : beat.stage === 'split'
-        ? SPECTRUM[1].states
-        : beat.rows === 'ask'
-          ? country.states
-          : uniform('owned');
+      : beat.stage === 'layer'
+        ? uniform(power === 'on' ? 'owned' : 'rented')
+        : beat.rows === 'cuts'
+          ? NAMES.map((_, i) => (CUTS.has(i) ? 'rented' : 'owned'))
+          : beat.stage === 'split'
+          ? SPECTRUM[1].states
+          : beat.rows === 'ask'
+            ? country.states
+            : uniform('owned');
+  // One layer alone, or the layers nobody cut stepping back.
+  const solo = beat.stage === 'layer' ? beat.layer : null;
+  const ghost = beat.rows === 'cuts' ? NAMES.map((_, i) => !CUTS.has(i)) : null;
 
   // Only the "who holds it" beat opens a layer's market. The last layer
   // pointed at stays open, so the pointer can travel to it.
@@ -182,6 +195,16 @@ export default function SovereigntyStack() {
     };
   }, []);
 
+  // A beat where someone pulled the switch: the slab comes on as its text
+  // arrives, holds for a moment, then cuts out. Before paint, so a slab left
+  // dark by the last cut never shows on the way in.
+  useLayoutEffect(() => {
+    if (!BEATS[step].cut) return undefined;
+    setPower('on');
+    const timer = setTimeout(() => setPower('off'), 1800);
+    return () => clearTimeout(timer);
+  }, [step]);
+
   // A citation opens the source list and brings that source into view.
   const cite = (id) => (event) => {
     event.preventDefault();
@@ -199,7 +222,7 @@ export default function SovereigntyStack() {
       className="sov"
       data-beat={beat.id}
       data-stage={beat.stage}
-      data-look={beat.look}
+      data-power={beat.cut ? power : undefined}
       data-focus={focus !== null || undefined}
     >
       <div className="sov-scroll">
@@ -208,9 +231,17 @@ export default function SovereigntyStack() {
           {BEATS.map((entry) => (
             <li key={entry.id} className="sov-beat" data-scrub={entry.scrub} data-align={entry.align}>
               <div className="sov-beat-text">
-                <p className="sov-eyebrow">{entry.eyebrow}</p>
+                {entry.eyebrow && <p className="sov-eyebrow">{entry.eyebrow}</p>}
                 <h2 className="sov-title">{entry.title}</h2>
-                <p className="sov-lede">{bodyOf(entry, country)}</p>
+                {entry.points ? (
+                  <ul className="sov-points">
+                    {entry.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="sov-lede">{bodyOf(entry, country)}</p>
+                )}
                 {entry.stage === 'world' && (
                   <div className="sov-market-slot">
                     <CountryCard country={country} />
@@ -245,7 +276,20 @@ export default function SovereigntyStack() {
                   <Stack key={end.label} className="sov-stack sov-stack-copy" style={{ '--side': n - 1 }} states={end.states} />
                 ),
             )}
-            <Stack className="sov-stack sov-stack-main" states={states} focus={focus} defs />
+            <Stack className="sov-stack sov-stack-main" states={states} focus={focus} solo={solo} ghost={ghost} defs />
+
+            {/* The layer on its own: its name above it, and once it has been
+                switched off, who decided. */}
+            <div className="sov-solo" aria-hidden="true">
+              <p key={solo} className="sov-solo-name">{solo !== null && NAMES[solo]}</p>
+              <p className="sov-cut" data-shown={(beat.cut && power === 'off') || undefined}>
+                {beat.cut && (
+                  <>
+                    Decided by <strong>{beat.cut.toLowerCase()}</strong>
+                  </>
+                )}
+              </p>
+            </div>
 
             <ol className="sov-rows" aria-hidden={beat.stage !== 'stack' || undefined}>
               {NAMES.map((name, i) => {
@@ -257,6 +301,7 @@ export default function SovereigntyStack() {
                     className="sov-row"
                     data-state={state}
                     data-active={focus === i || undefined}
+                    data-ghost={ghost?.[i] || undefined}
                     style={{ '--y': (centerY(i) / H) * 100, '--h': (GAP / H) * 100, '--n': LAST - i }}
                   >
                     <button
@@ -382,7 +427,7 @@ export default function SovereigntyStack() {
 
 // The full drawing: nine layers, each drawn as what it is, joined by what
 // flows up between them. Only the first copy on the page carries the defs.
-function Stack({ states, focus = null, defs = false, className, style }) {
+function Stack({ states, focus = null, solo = null, ghost = null, defs = false, className, style }) {
   return (
     <svg className={className} style={style} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
       {defs && (
@@ -433,11 +478,14 @@ function Stack({ states, focus = null, defs = false, className, style }) {
             className="sov-layer"
             data-state={state}
             data-active={focus === i || undefined}
+            data-solo={solo === i || undefined}
+            data-ghost={ghost?.[i] || undefined}
             style={{
               '--i': i,
               '--rise': i,
               '--order': LAST - i,
               '--dy': foldShift(i),
+              '--center': centerY(4) - centerY(i),
               '--warmth': `${Math.round(74 - (i / LAST) * 74)}%`,
             }}
           >

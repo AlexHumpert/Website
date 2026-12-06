@@ -1,50 +1,93 @@
 // The story the AI stack figure tells as the reader scrolls: one beat per
-// screen. Each beat says what the stack looks like while it is on screen.
+// screen. Each beat says what the drawing looks like while it is on screen.
 //
 // stage: 'fold'   the stack folded into one slab
+//        'layer'  one layer on its own, drawn large: the one in `layer`
 //        'stack'  one stack, unfolded, with a line of text per layer
 //        'split'  three stacks along the spectrum, low to high
-//        'world'  a row of small stacks, one per country
-// rows:  what the line beside each layer says: 'what', 'who' or 'ask'.
-// scrub: 'light' for the one change that follows the scroll while the
-//        beat's text holds still: the layers light up, bottom to top. Every
-//        other change starts when its text arrives and plays on its own.
+//        'world'  a grid of small stacks, one per country
+// layer: for 'layer', which one: 0 (minerals) to 8 (applications).
+// points: short notes under the title, in place of a body.
+// cut:   who switched that layer off. The layer runs as the text arrives,
+//        then cuts out, and the drawing names who decided.
+// rows:  what the line beside each layer says: 'cuts', 'what', 'who' or
+//        'ask'. With 'cuts', the layers nobody cut step back.
 // align: 'top' lines the beat's title up with the top of the drawing (the
 //        top layer, or the top row of countries), not the middle of the
 //        screen, so the panel under its text has room.
+//
+// Every change starts when its text arrives and plays on its own. The facts
+// and sources behind the three cuts are in research/drafts/sovereignty-hook.md.
 
 export const BEATS = [
   {
-    id: 'hook',
+    id: 'switch',
     stage: 'fold',
-    look: 'dark',
-    eyebrow: 'Why it matters',
-    title: 'In October 2022, one decision in Washington changed another country’s AI plans overnight.',
-    body: 'The US stopped selling its most advanced AI chips to China. Whoever controls a piece of AI can switch it off for someone else.',
+    title: 'Every country now has an off switch.',
+    body: 'Most don’t know where it is, or who is holding it.',
   },
   {
-    id: 'infrastructure',
-    stage: 'fold',
-    look: 'glow',
-    scrub: 'light',
-    eyebrow: 'Why it matters',
-    title: 'AI is becoming infrastructure.',
-    body: 'Hospitals, schools, defence and the economy will run on it. A country that runs on AI it does not control makes its choices with someone else’s permission.',
+    id: 'company',
+    stage: 'layer',
+    layer: 8,
+    cut: 'One company',
+    eyebrow: 'February 2021',
+    title: 'Australia woke up and the news was gone.',
+    points: [
+      'Parliament moved to make Facebook pay for news.',
+      'Facebook blocked news for the whole country.',
+      'Health and fire service pages went dark too, in a week of catastrophic fire danger.',
+      'Within days, the government changed the law.',
+    ],
+  },
+  {
+    id: 'ally',
+    stage: 'layer',
+    layer: 4,
+    cut: 'An ally',
+    eyebrow: 'January 2025',
+    title: 'Washington sorted the world into three tiers for AI chips.',
+    points: [
+      '17 of the EU’s 27 members were capped on how much computing they could build.',
+      'Among them Poland, Portugal, Greece and the Baltic states, all NATO allies.',
+      'The rule was dropped four months later. The power to write it was not.',
+    ],
+  },
+  {
+    id: 'rival',
+    stage: 'layer',
+    layer: 2,
+    cut: 'A rival state',
+    eyebrow: 'October 2025',
+    title: 'Beijing stopped one company’s chips at the border. Within days, Europe’s carmakers warned their lines could stop.',
+    points: [
+      'It answered the Dutch government taking control of the chipmaker, Nexperia.',
+      'Not AI chips: simple, cheap parts, with no quick way to replace them.',
+      'Bosch got ready to send workers home.',
+    ],
+  },
+  {
+    id: 'turn',
+    stage: 'stack',
+    rows: 'cuts',
+    eyebrow: 'Three switches',
+    title: 'A company. An ally. A rival. None of them asked.',
+    body: 'Each switch sat at a different layer: the apps people use, the computers behind them, the chips inside those. Each time, a country found out it was renting something it thought it owned.',
   },
   {
     id: 'stack',
     stage: 'stack',
     rows: 'what',
     eyebrow: 'What it is',
-    title: 'AI isn’t one thing. It’s nine layers.',
-    body: 'From the apps people use down to the minerals in the ground, each layer rests on the one beneath it.',
+    title: 'There are nine layers. AI runs on all of them.',
+    body: 'From the minerals in the ground to the apps people use, each rests on the one beneath it, and each has a switch. Hospitals, banks and armies are moving onto all nine.',
   },
   {
     id: 'gatekeepers',
     stage: 'stack',
     rows: 'who',
     align: 'top',
-    eyebrow: 'Who holds it',
+    eyebrow: 'Who holds the switches',
     title: 'Every layer has a gatekeeper.',
     body: 'In 5 of 9 layers, one company or country has more than half. Point at a layer to see who else is there.',
   },
@@ -52,14 +95,14 @@ export const BEATS = [
     id: 'spectrum',
     stage: 'split',
     eyebrow: 'A spectrum',
-    title: 'Sovereignty is a spectrum, not a switch.',
-    body: 'It is how many layers a country holds itself. Most keep the rules and rent the machinery. Nobody holds all nine.',
+    title: 'Nobody holds all nine switches.',
+    body: 'Sovereignty is how many a country holds itself, and how many it shares. Most hold the rules and rent the machinery.',
   },
   {
     id: 'world',
     stage: 'world',
     eyebrow: 'Every country',
-    title: 'Every country sits somewhere on it.',
+    title: 'Every country holds a different set.',
     align: 'top',
     body: 'Scored out of 100 for the layers each holds: lowest at the bottom left, highest at the top right. Point at one to see its stack.',
   },
@@ -93,9 +136,9 @@ const profile = (code) => [...code].map((letter) => STATE[letter]);
 
 // The three stacks of the spectrum beat.
 export const SPECTRUM = [
-  { label: 'Low', note: 'Rents almost everything', states: profile('rrrsrrsro') },
-  { label: 'Middle', note: 'Holds the rules and some of the ground', states: profile('rrrsrsoso') },
-  { label: 'High', note: 'Holds nearly every layer', states: profile('srooooooo') },
+  { label: 'Low', note: 'Holds 1, shares 2', states: profile('rrrsrrsro') },
+  { label: 'Middle', note: 'Holds 2, shares 3', states: profile('rrrsrsoso') },
+  { label: 'High', note: 'Holds 7, shares 1', states: profile('srooooooo') },
 ];
 
 // Ten countries, scored as of December 2026. The evidence, sources and close
